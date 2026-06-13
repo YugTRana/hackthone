@@ -1,0 +1,266 @@
+<% 
+  title = "FlowERP - Create Purchase Order"; 
+  page = "purchase-orders"; 
+%>
+
+<div class="container-fluid p-0">
+
+  <!-- Error Banner -->
+  <% if (error) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fa-solid fa-circle-exclamation me-2"></i>
+      <span><%= error %></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <form id="po-creation-form" action="/purchase-orders" method="POST" onsubmit="prepareSubmit(event)">
+    <div class="row g-4">
+      
+      <!-- Left Column: Master Form Inputs -->
+      <div class="col-lg-5">
+        <div class="glass-panel h-100">
+          <h4 class="mb-4 text-white fw-bold border-bottom border-secondary pb-2">Master Information</h4>
+
+          <div class="form-group">
+            <label class="form-label">Order Reference</label>
+            <input type="text" name="reference" class="form-input" style="font-family:monospace; font-weight:700;" 
+                   value="<%= nextRef %>" required readonly>
+            <span class="text-muted small">Generated automatically by system</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Supplier / Vendor Contact</label>
+            <select name="contactId" class="form-input" required>
+              <option value="">-- Select Supplier --</option>
+              <% contacts.forEach(contact => { %>
+                <option value="<%= contact.id %>"><%= contact.name %> (<%= contact.email || 'No Email' %>)</option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Assigned User / Owner</label>
+            <select name="assignedUserId" class="form-input" required>
+              <option value="">-- Select Owner --</option>
+              <% users.forEach(usr => { %>
+                <option value="<%= usr.id %>" <%= usr.id === user.id ? 'selected' : '' %>><%= usr.name %> (<%= usr.role %>)</option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Expected Receive Date</label>
+            <input type="date" name="receiveDate" class="form-input" required>
+          </div>
+
+          <div class="form-group mb-0">
+            <label class="form-label">Public Notes / Remarks</label>
+            <textarea name="notes" class="form-input" rows="4" placeholder="Enter optional purchasing notes..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Line Items Selector -->
+      <div class="col-lg-7">
+        <div class="glass-panel h-100 d-flex flex-column">
+          <h4 class="mb-4 text-white fw-bold border-bottom border-secondary pb-2">Purchase Line Items</h4>
+
+          <!-- Line Creator Tool -->
+          <div class="row g-2 mb-3 align-items-end p-3 rounded bg-dark-subtle border border-light-subtle">
+            <div class="col-sm-5">
+              <label class="form-label small text-uppercase">Select Catalog Product</label>
+              <select id="line-product" class="form-input" onchange="autoFillPrice()">
+                <option value="">-- Choose Product --</option>
+                <% products.forEach(prod => { %>
+                  <option value="<%= prod.id %>" data-price="<%= prod.price %>" data-sku="<%= prod.sku %>">
+                    [<%= prod.sku %>] <%= prod.name %> ($<%= prod.price.toFixed(2) %>)
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-2">
+              <label class="form-label small text-uppercase">Purchase Cost ($)</label>
+              <input type="number" id="line-price" class="form-input text-end" min="0" step="0.01" value="0.00">
+            </div>
+            <div class="col-sm-3">
+              <label class="form-label small text-uppercase">Quantity</label>
+              <input type="number" id="line-qty" class="form-input text-center" min="1" value="1">
+            </div>
+            <div class="col-sm-2">
+              <button type="button" class="btn btn-success btn-sm w-100 py-3" onclick="addLineItem()">
+                <i class="fa-solid fa-plus"></i> Add
+              </button>
+            </div>
+          </div>
+
+          <!-- Lines Ledger Table -->
+          <div class="flex-grow-1 table-responsive" style="max-height: 250px; overflow-y: auto;">
+            <table class="custom-table text-white" id="po-lines-table">
+              <thead>
+                <tr class="bg-dark">
+                  <th>Product</th>
+                  <th class="text-end">Cost</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Total</th>
+                  <th class="text-center">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="po-lines-body">
+                <tr id="empty-row">
+                  <td colspan="5" class="text-center text-muted py-4 small">No purchase lines added yet. Add items using the tool above.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Totals Footer Summary -->
+          <div class="border-top border-secondary mt-3 pt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted fw-bold">Est. Total Cost:</span>
+              <span class="fs-4 text-success fw-bold" id="order-grand-total">$0.00</span>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success py-2 flex-grow-1 text-dark">
+                Save & Draft Order
+              </button>
+              <a href="/purchase-orders" class="btn btn-secondary py-2">
+                Cancel
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+</div>
+
+<script>
+  let lines = [];
+
+  function autoFillPrice() {
+    const productSelector = document.getElementById("line-product");
+    const selectedOption = productSelector.options[productSelector.selectedIndex];
+    if (selectedOption && selectedOption.value) {
+      // Estimate wholesale cost as 70% of retail price
+      const retailPrice = parseFloat(selectedOption.getAttribute("data-price"));
+      const wholesaleEstimate = retailPrice * 0.7;
+      document.getElementById("line-price").value = wholesaleEstimate.toFixed(2);
+    } else {
+      document.getElementById("line-price").value = "0.00";
+    }
+  }
+
+  function addLineItem() {
+    const productSelector = document.getElementById("line-product");
+    const productId = productSelector.value;
+    if (!productId) {
+      alert("Please select a product from the catalog.");
+      return;
+    }
+
+    const selectedOption = productSelector.options[productSelector.selectedIndex];
+    const name = selectedOption.text;
+    const price = parseFloat(document.getElementById("line-price").value) || 0.0;
+    const qty = parseInt(document.getElementById("line-qty").value) || 1;
+
+    if (qty < 1) {
+      alert("Quantity must be at least 1.");
+      return;
+    }
+
+    // Check if duplicate product
+    const existingIndex = lines.findIndex(item => item.productId === productId);
+    if (existingIndex > -1) {
+      lines[existingIndex].quantity += qty;
+    } else {
+      lines.push({
+        productId,
+        name,
+        unitPrice: price,
+        quantity: qty
+      });
+    }
+
+    renderLinesTable();
+    // Reset inputs
+    productSelector.value = "";
+    document.getElementById("line-price").value = "0.00";
+    document.getElementById("line-qty").value = "1";
+  }
+
+  function removeLineItem(index) {
+    lines.splice(index, 1);
+    renderLinesTable();
+  }
+
+  function renderLinesTable() {
+    const tbody = document.getElementById("po-lines-body");
+    tbody.innerHTML = "";
+
+    if (lines.length === 0) {
+      tbody.innerHTML = `
+        <tr id="empty-row">
+          <td colspan="5" class="text-center text-muted py-4 small">No purchase lines added yet. Add items using the tool above.</td>
+        </tr>
+      `;
+      document.getElementById("order-grand-total").innerText = "$0.00";
+      return;
+    }
+
+    let grandTotal = 0;
+
+    lines.forEach((line, index) => {
+      const lineTotal = line.unitPrice * line.quantity;
+      grandTotal += lineTotal;
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${line.name}</td>
+        <td class="text-end">$${line.unitPrice.toFixed(2)}</td>
+        <td class="text-center">${line.quantity}</td>
+        <td class="text-end fw-bold text-success">$${lineTotal.toFixed(2)}</td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="removeLineItem(${index})">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    document.getElementById("order-grand-total").innerText = `$${grandTotal.toFixed(2)}`;
+  }
+
+  function prepareSubmit(event) {
+    if (lines.length === 0) {
+      event.preventDefault();
+      alert("Please add at least one line item to the order.");
+      return;
+    }
+
+    const form = document.getElementById("po-creation-form");
+    lines.forEach((line, index) => {
+      const pIdInput = document.createElement("input");
+      pIdInput.type = "hidden";
+      pIdInput.name = `productsList[${index}][productId]`;
+      pIdInput.value = line.productId;
+      form.appendChild(pIdInput);
+
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "hidden";
+      qtyInput.name = `productsList[${index}][quantity]`;
+      qtyInput.value = line.quantity;
+      form.appendChild(qtyInput);
+
+      const priceInput = document.createElement("input");
+      priceInput.type = "hidden";
+      priceInput.name = `productsList[${index}][unitPrice]`;
+      priceInput.value = line.unitPrice;
+      form.appendChild(priceInput);
+    });
+  }
+</script>

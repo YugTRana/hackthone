@@ -1,0 +1,71 @@
+<% 
+  title = "FlowERP - Security Audit Trail"; 
+  page = "audit-logs"; 
+%>
+
+<div class="container-fluid p-0">
+  
+  <div class="glass-panel p-0">
+    <div class="card-header border-bottom border-light-subtle bg-transparent d-flex justify-content-between align-items-center py-3 px-4">
+      <h5 class="m-0 fw-semibold">Administrative Actions Log</h5>
+      <span class="badge bg-danger text-uppercase font-monospace px-3 py-1">Admin Security Eyes</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="custom-table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Authorized User</th>
+            <th>Action</th>
+            <th>Module</th>
+            <th>Reference</th>
+            <th>Operation details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (auditLogs.length === 0) { %>
+            <tr>
+              <td colspan="6" class="text-center text-muted py-5">
+                <i class="fa-solid fa-shield-halved fs-1 mb-3 text-secondary"></i>
+                <p class="m-0">Audit log trail is currently empty.</p>
+              </td>
+            </tr>
+          <% } else { %>
+            <% auditLogs.forEach(log => { %>
+              <tr>
+                <td style="font-size:12px; color:var(--text-secondary);" class="font-monospace">
+                  <%= new Date(log.createdAt).toLocaleString() %>
+                </td>
+                <td>
+                  <strong class="text-white"><%= log.user.name %></strong>
+                  <span class="user-role-badge badge-<%= log.user.role.toLowerCase() %> ms-1" style="font-size:8px;">
+                    <%= log.user.role %>
+                  </span>
+                </td>
+                <td>
+                  <span class="badge <%= 
+                    log.action === 'CREATE' ? 'bg-success' : 
+                    log.action === 'DELETE' ? 'bg-danger' : 
+                    log.action === 'CONFIRM' ? 'bg-warning text-dark' : 'bg-primary' %>" style="font-size: 10px;">
+                    <%= log.action %>
+                  </span>
+                </td>
+                <td class="small text-muted font-monospace">
+                  <%= log.module %>
+                </td>
+                <td class="font-monospace fw-bold text-info">
+                  <%= log.reference || 'N/A' %>
+                </td>
+                <td class="small text-secondary-emphasis" style="max-width: 300px; white-space: normal; line-height: 1.4;">
+                  <%= log.details %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

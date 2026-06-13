@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma3"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  loginId    String    @unique
+  email      String    @unique
+  password   String
+  name       String
+  role       Role      @default(USER)
+  otpCode    String?
+  otpExpires DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+enum ProcurementType {
+  PURCHASE
+  MANUFACTURE
+}
+
+model Product {
+  id              Int             @id @default(autoincrement())
+  sku             String          @unique
+  name            String
+  description     String?
+  price           Float           @default(0.0)
+  procurementType ProcurementType @default(PURCHASE)
+  onHandQty       Int             @default(0)
+  reservedQty     Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}

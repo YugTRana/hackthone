@@ -1,0 +1,199 @@
+<% 
+  title = "FlowERP - Purchase Order: " + purchaseOrder.reference; 
+  page = "purchase-orders"; 
+%>
+
+<div class="container-fluid p-0">
+
+  <!-- Success/Error Banners -->
+  <% if (success) { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fa-solid fa-circle-check me-2"></i>
+      <span><%= success %></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+  <% if (error) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fa-solid fa-circle-exclamation me-2"></i>
+      <span><%= error %></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <!-- Top Action Command Bar -->
+  <div class="glass-panel py-3 px-4 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <a href="/purchase-orders" class="btn btn-secondary btn-sm px-3">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Ledger
+      </a>
+      <h4 class="m-0 text-success font-monospace fw-bold"><%= purchaseOrder.reference %></h4>
+    </div>
+
+    <div class="d-flex gap-2">
+      <!-- DRAFT Options -->
+      <% if (purchaseOrder.status === 'DRAFT') { %>
+        <form action="/purchase-orders/<%= purchaseOrder.id %>/confirm" method="POST" class="m-0">
+          <button type="submit" class="btn btn-success text-dark btn-sm px-4">
+            <i class="fa-solid fa-circle-check me-1"></i> Confirm Order
+          </button>
+        </form>
+        <form action="/purchase-orders/<%= purchaseOrder.id %>/delete" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to delete this draft order?');">
+          <button type="submit" class="btn btn-danger btn-sm px-3">
+            <i class="fa-solid fa-trash-can"></i> Delete
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Summary Card -->
+    <div class="col-lg-4">
+      <div class="glass-panel h-100">
+        <h5 class="text-white border-bottom border-secondary pb-2 mb-3 fw-bold">Order Summary</h5>
+        
+        <table class="table table-borderless text-white small m-0">
+          <tbody>
+            <tr>
+              <td class="text-muted fw-bold ps-0">Status:</td>
+              <td class="pe-0 text-end">
+                <% if (purchaseOrder.status === 'DRAFT') { %>
+                  <span class="user-role-badge badge-user">DRAFT</span>
+                <% } else if (purchaseOrder.status === 'CONFIRMED') { %>
+                  <span class="user-role-badge badge-manager">CONFIRMED</span>
+                <% } else if (purchaseOrder.status === 'PARTIALLY_RECEIVED') { %>
+                  <span class="user-role-badge badge-manager" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">PART RECEIVED</span>
+                <% } else if (purchaseOrder.status === 'RECEIVED') { %>
+                  <span class="user-role-badge badge-user" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3);">RECEIVED</span>
+                <% } %>
+              </td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-bold ps-0">Supplier:</td>
+              <td class="pe-0 text-end fw-semibold"><%= purchaseOrder.contact.name %></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-bold ps-0">Email:</td>
+              <td class="pe-0 text-end text-muted font-monospace"><%= purchaseOrder.contact.email || 'N/A' %></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-bold ps-0">Assignee:</td>
+              <td class="pe-0 text-end fw-semibold text-success"><%= purchaseOrder.assignedUser.name %></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-bold ps-0">Order Date:</td>
+              <td class="pe-0 text-end text-muted"><%= new Date(purchaseOrder.orderDate).toLocaleString() %></td>
+            </tr>
+            <tr>
+              <td class="text-muted fw-bold ps-0">Expected Delivery:</td>
+              <td class="pe-0 text-end text-muted"><%= purchaseOrder.receiveDate ? new Date(purchaseOrder.receiveDate).toLocaleDateString() : 'N/A' %></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mt-4 pt-3 border-top border-secondary">
+          <label class="form-label text-muted small fw-bold text-uppercase">Purchasing Notes</label>
+          <div class="p-3 bg-dark rounded border border-light-subtle small text-secondary-emphasis" style="min-height: 80px;">
+            <%= purchaseOrder.notes || 'No notes specified.' %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Lines & Logistics Operations -->
+    <div class="col-lg-8">
+      <div class="glass-panel h-100">
+        <h5 class="text-white border-bottom border-secondary pb-2 mb-3 fw-bold">Items Ledger & Receipt</h5>
+
+        <!-- Show Receiving interface if Confirmed/Partial -->
+        <% if (purchaseOrder.status === 'CONFIRMED' || purchaseOrder.status === 'PARTIALLY_RECEIVED') { %>
+          <form action="/purchase-orders/<%= purchaseOrder.id %>/receive" method="POST">
+            <div class="table-responsive mb-4">
+              <table class="custom-table text-white">
+                <thead>
+                  <tr class="bg-dark">
+                    <th>SKU / Product</th>
+                    <th class="text-end">Purchase Cost</th>
+                    <th class="text-center">Ordered</th>
+                    <th class="text-center">Received</th>
+                    <th class="text-center bg-success-subtle text-dark" style="width: 140px;">Qty to Receive</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% purchaseOrder.lines.forEach(line => { %>
+                    <tr>
+                      <td>
+                        <strong class="font-monospace text-success">[<%= line.product.sku %>]</strong>
+                        <div class="small fw-semibold"><%= line.product.name %></div>
+                      </td>
+                      <td class="text-end font-monospace">$<%= line.unitPrice.toFixed(2) %></td>
+                      <td class="text-center fw-bold"><%= line.quantity %></td>
+                      <td class="text-center text-success fw-bold"><%= line.receivedQty %></td>
+                      <td class="text-center bg-dark">
+                        <% if (line.receivedQty < line.quantity) { %>
+                          <input type="number" name="receiveQtys[<%= line.id %>]" class="form-control form-control-sm text-center bg-dark border-secondary text-white font-monospace m-auto" 
+                                 min="0" max="<%= line.quantity - line.receivedQty %>" value="0" style="max-width: 90px;">
+                        <% } else { %>
+                          <span class="badge bg-success-subtle text-success small px-3">Received</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button type="submit" class="btn btn-success text-dark py-2 px-4">
+                <i class="fa-solid fa-download me-2"></i> Receive Selected Stock
+              </button>
+            </div>
+          </form>
+
+        <!-- Otherwise, show read-only details -->
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="custom-table text-white">
+              <thead>
+                <tr class="bg-dark">
+                  <th>SKU / Product</th>
+                  <th class="text-end">Cost</th>
+                  <th class="text-center">Ordered</th>
+                  <th class="text-center">Received</th>
+                  <th class="text-end">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% let grandTotal = 0; %>
+                <% purchaseOrder.lines.forEach(line => { %>
+                  <% 
+                    const lineTotal = line.unitPrice * line.quantity; 
+                    grandTotal += lineTotal;
+                  %>
+                  <tr>
+                    <td>
+                      <strong class="font-monospace text-success">[<%= line.product.sku %>]</strong>
+                      <div class="small text-muted"><%= line.product.name %></div>
+                    </td>
+                    <td class="text-end font-monospace">$<%= line.unitPrice.toFixed(2) %></td>
+                    <td class="text-center"><%= line.quantity %></td>
+                    <td class="text-center text-success"><%= line.receivedQty %></td>
+                    <td class="text-end font-monospace text-success-emphasis fw-bold">$<%= lineTotal.toFixed(2) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center border-top border-secondary mt-3 pt-3">
+            <span class="text-muted fw-bold">Grand Total cost:</span>
+            <span class="fs-4 text-success fw-bold font-monospace">$<%= grandTotal.toFixed(2) %></span>
+          </div>
+        <% } %>
+
+      </div>
+    </div>
+  </div>
+
+</div>

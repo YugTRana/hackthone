@@ -1,0 +1,89 @@
+<div class="auth-wrapper">
+  <!-- Glow Elements -->
+  <div class="bg-glow"></div>
+  <div class="bg-glow-left"></div>
+
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i class="fa-solid fa-compass"></i>
+      </div>
+      <h2 class="auth-title">
+        <%= isAdmin ? "Login for System Administrator" : "Login for System User" %>
+      </h2>
+      <p class="auth-subtitle">Enter your credentials to access the ERP panel</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-danger">
+        <i class="fa-solid fa-circle-exclamation" style="margin-right: 8px;"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <% if (locals.success) { %>
+      <div class="alert alert-success">
+        <i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i>
+        <span><%= success %></span>
+      </div>
+    <% } %>
+
+    <form action="/login" method="POST">
+      <!-- Hidden field to check portal role restriction -->
+      <input type="hidden" name="isAdminPortal" value="<%= isAdmin ? 'true' : 'false' %>">
+
+      <div class="form-group">
+        <label for="loginId" class="form-label">Login Id</label>
+        <input 
+          type="text" 
+          id="loginId" 
+          name="loginId" 
+          class="form-input" 
+          placeholder="e.g. adminuser" 
+          required 
+          autocomplete="username"
+        >
+      </div>
+
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label for="password" class="form-label">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          class="form-input" 
+          placeholder="••••••••" 
+          required 
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-bottom: 20px;">
+        <span>SIGN IN</span>
+        <i class="fa-solid fa-arrow-right-to-bracket" style="margin-left: 8px;"></i>
+      </button>
+
+      <div style="text-align: center; display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+        <div>
+          <a href="/forgot-password" style="color: var(--text-secondary); text-decoration: none; hover: color: var(--text-primary);">Forget Password?</a>
+          <span style="color: var(--text-muted);"> | </span>
+          <a href="/signup" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">Sign Up</a>
+        </div>
+        
+        <div style="margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+          <% if (isAdmin) { %>
+            <a href="/login" style="color: var(--text-secondary); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-user"></i>
+              <span>Login as User</span>
+            </a>
+          <% } else { %>
+            <a href="/login?admin=true" style="color: var(--accent-color); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-user-shield"></i>
+              <span>Login as System Administrator</span>
+            </a>
+          <% } %>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

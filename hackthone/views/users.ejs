@@ -1,0 +1,95 @@
+<% 
+  title = "User Management"; 
+  page = "users"; 
+%>
+
+<% if (error) { %>
+  <div class="alert alert-danger" style="margin-bottom: 24px;">
+    <i class="fa-solid fa-circle-exclamation" style="margin-right: 8px;"></i>
+    <span><%= error %></span>
+  </div>
+<% } %>
+
+<% if (success) { %>
+  <div class="alert alert-success" style="margin-bottom: 24px;">
+    <i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i>
+    <span><%= success %></span>
+  </div>
+<% } %>
+
+<div class="glass-panel">
+  <div class="panel-header">
+    <h3 class="panel-title">Registered Users</h3>
+    <span style="font-size:12px; color:var(--text-secondary);">
+      <%= users.length %> user(s) total
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created Date</th>
+          <% if (user.role === 'ADMIN') { %>
+            <th>Role Action</th>
+            <th>Delete Action</th>
+          <% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(userItem => { %>
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="user-avatar" style="width:32px; height:32px; font-size:12px;">
+                  <%= userItem.name.charAt(0).toUpperCase() %>
+                </div>
+                <div>
+                  <div style="font-weight:600;"><%= userItem.name %></div>
+                  <% if (userItem.id === user.id) { %>
+                    <span style="font-size:10px; color:var(--accent-color); font-weight:700;">(YOU)</span>
+                  <% } %>
+                </div>
+              </div>
+            </td>
+            <td><%= userItem.email %></td>
+            <td>
+              <span class="user-role-badge badge-<%= userItem.role.toLowerCase() %>">
+                <%= userItem.role %>
+              </span>
+            </td>
+            <td style="color:var(--text-secondary);">
+              <%= new Date(userItem.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %>
+            </td>
+            
+            <% if (user.role === 'ADMIN') { %>
+              <td>
+                <form action="/users/<%= userItem.id %>/role" method="POST" style="display:flex; align-items:center; gap:8px;">
+                  <select name="role" class="table-select" <%= userItem.id === user.id ? 'disabled' : '' %>>
+                    <option value="USER" <%= userItem.role === 'USER' ? 'selected' : '' %>>USER</option>
+                    <option value="MANAGER" <%= userItem.role === 'MANAGER' ? 'selected' : '' %>>MANAGER</option>
+                    <option value="ADMIN" <%= userItem.role === 'ADMIN' ? 'selected' : '' %>>ADMIN</option>
+                  </select>
+                  <button type="submit" class="btn btn-secondary btn-sm" <%= userItem.id === user.id ? 'disabled' : '' %>>
+                    Update
+                  </button>
+                </form>
+              </td>
+              <td>
+                <form action="/users/<%= userItem.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                  <button type="submit" class="btn btn-danger btn-sm" <%= userItem.id === user.id ? 'disabled' : '' %> style="background-color:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.3); color:#f87171;">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Delete</span>
+                  </button>
+                </form>
+              </td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

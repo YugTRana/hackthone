@@ -1,0 +1,66 @@
+<!-- Yug@#2007 -->
+<% title="Dashboard Overview" ; page="dashboard" ; %>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-labe l">Total Registered Users</div>
+      <div class="stat-value">
+        <%= stats.totalUsers %>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Administrators</div>
+      <div class="stat-value">
+        <%= stats.adminCount %>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Managers</div>
+      <div class="stat-value">
+        <%= stats.managerCount %>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Staff / General Users</div>
+      <div class="stat-value">
+        <%= stats.staffCount %>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-panel">
+    <div class="panel-header">
+      <h3 class="panel-title">System Status</h3>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <p style="color: var(--text-secondary); line-height:1.6;">
+        Welcome to the <strong>MiniERP Platform</strong>! You are currently authenticated as
+        <strong style="color:var(--text-primary);">
+          <%= user.name %>
+        </strong> with the role of
+        <span class="user-role-badge badge-<%= user.role.toLowerCase() %>">
+          <%= user.role %>
+        </span>.
+      </p>
+      <p style="color: var(--text-secondary); line-height:1.6;">
+        Role-Based Access Control (RBAC) is active. Depending on your authorization tier, you may view general metrics
+        or perform administrative tasks like altering user roles or database record management.
+      </p>
+
+      <div
+        style="border-top:1px solid var(--border-color); padding-top:20px; margin-top:10px; display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="/users" class="btn btn-secondary" style="display:inline-flex; gap:8px; align-items:center;">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>Go to User Management</span>
+        </a>
+        <a href="/logout" class="btn btn-danger"
+          style="display:inline-flex; gap:8px; align-items:center; background-color:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.3); color:#f87171;">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,196 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma4"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+model User {
+  id                          Int                  @id @default(autoincrement())
+  loginId                     String               @unique
+  email                       String               @unique
+  password                    String
+  name                        String
+  role                        Role                 @default(USER)
+  otpCode                     String?
+  otpExpires                  DateTime?
+  createdAt                   DateTime             @default(now())
+  updatedAt                   DateTime             @updatedAt
+  assignedSaleOrders          SaleOrder[]          @relation("SaleOrderAssignee")
+  assignedPurchaseOrders      PurchaseOrder[]      @relation("PurchaseOrderAssignee")
+  assignedManufacturingOrders ManufacturingOrder[] @relation("ManufacturingOrderAssignee")
+  auditLogs                   AuditLog[]
+}
+
+enum ProcurementType {
+  PURCHASE
+  MANUFACTURE
+}
+
+model Product {
+  id              Int             @id @default(autoincrement())
+  sku             String          @unique
+  name            String
+  description     String?
+  price           Float           @default(0.0)
+  procurementType ProcurementType @default(PURCHASE)
+  onHandQty       Int             @default(0)
+  reservedQty     Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  saleOrderLines  SaleOrderLine[]
+  purchaseOrderLines PurchaseOrderLine[]
+  boms            BillOfMaterial[] @relation("BOMProduct")
+  bomLines        BOMLine[]       @relation("BOMComponentProduct")
+  manufacturingOrders ManufacturingOrder[]
+}
+
+enum SaleOrderStatus {
+  DRAFT
+  CONFIRMED
+  PARTIALLY_DELIVERED
+  DELIVERED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  CONFIRMED
+  PARTIALLY_RECEIVED
+  RECEIVED
+}
+
+enum ManufacturingOrderStatus {
+  DRAFT
+  CONFIRMED
+  IN_PROGRESS
+  TO_CLOSE
+  DONE
+}
+
+model Contact {
+  id             Int              @id @default(autoincrement())
+  name           String
+  email          String?
+  phone          String?
+  type           String           @default("CUSTOMER")  // CUSTOMER or SUPPLIER
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  saleOrders     SaleOrder[]
+  purchaseOrders PurchaseOrder[]
+}
+
+model SaleOrder {
+  id              Int              @id @default(autoincrement())
+  reference       String           @unique    // e.g. SO-0001
+  contactId       Int
+  contact         Contact          @relation(fields: [contactId], references: [id])
+  assignedUserId  Int
+  assignedUser    User             @relation("SaleOrderAssignee", fields: [assignedUserId], references: [id])
+  status          SaleOrderStatus  @default(DRAFT)
+  orderDate       DateTime         @default(now())
+  deliveryDate    DateTime?
+  notes           String?
+  lines           SaleOrderLine[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model SaleOrderLine {
+  id              Int        @id @default(autoincrement())
+  saleOrderId     Int
+  saleOrder       SaleOrder  @relation(fields: [saleOrderId], references: [id], onDelete: Cascade)
+  productId       Int
+  product         Product    @relation(fields: [productId], references: [id])
+  quantity        Int        @default(1)
+  deliveredQty    Int        @default(0)
+  unitPrice       Float      @default(0.0)
+}
+
+model PurchaseOrder {
+  id              Int                  @id @default(autoincrement())
+  reference       String               @unique    // e.g. PO-0001
+  contactId       Int
+  contact         Contact              @relation(fields: [contactId], references: [id])
+  assignedUserId  Int
+  assignedUser    User                 @relation("PurchaseOrderAssignee", fields: [assignedUserId], references: [id])
+  status          PurchaseOrderStatus  @default(DRAFT)
+  orderDate       DateTime             @default(now())
+  receiveDate     DateTime?
+  notes           String?
+  lines           PurchaseOrderLine[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model PurchaseOrderLine {
+  id              Int            @id @default(autoincrement())
+  purchaseOrderId Int
+  purchaseOrder   PurchaseOrder  @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  productId       Int
+  product         Product        @relation(fields: [productId], references: [id])
+  quantity        Int            @default(1)
+  receivedQty     Int            @default(0)
+  unitPrice       Float          @default(0.0)
+}
+
+model BillOfMaterial {
+  id                  Int                  @id @default(autoincrement())
+  name                String
+  productId           Int
+  product             Product              @relation("BOMProduct", fields: [productId], references: [id])
+  quantity            Int                  @default(1)
+  lines               BOMLine[]
+  manufacturingOrders ManufacturingOrder[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+model BOMLine {
+  id              Int            @id @default(autoincrement())
+  bomId           Int
+  bom             BillOfMaterial @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  productId       Int
+  product         Product        @relation("BOMComponentProduct", fields: [productId], references: [id])
+  quantity        Int            @default(1)
+}
+
+model ManufacturingOrder {
+  id              Int                      @id @default(autoincrement())
+  reference       String                   @unique   // e.g. MO-0001
+  productId       Int
+  product         Product                  @relation(fields: [productId], references: [id])
+  bomId           Int?
+  bom             BillOfMaterial?          @relation(fields: [bomId], references: [id])
+  assignedUserId  Int
+  assignedUser    User                     @relation("ManufacturingOrderAssignee", fields: [assignedUserId], references: [id])
+  status          ManufacturingOrderStatus @default(DRAFT)
+  quantity        Int                      @default(1)
+  scheduledDate   DateTime?
+  notes           String?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  action      String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT
+  module      String   // SALE_ORDER, PURCHASE_ORDER, PRODUCT, etc.
+  reference   String?  // e.g., SO-0001
+  details     String?
+  createdAt   DateTime @default(now())
+}
+

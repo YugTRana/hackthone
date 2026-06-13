@@ -1,0 +1,92 @@
+<div class="auth-wrapper">
+  <!-- Glow Elements -->
+  <div class="bg-glow"></div>
+  <div class="bg-glow-left"></div>
+
+  <div class="auth-card" style="max-width: 460px;">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i class="fa-solid fa-compass"></i>
+      </div>
+      <h2 class="auth-title">Sign up Page</h2>
+      <p class="auth-subtitle">Create a new system user profile</p>
+    </div>
+
+    <% if (locals.error) { %>
+      <div class="alert alert-danger">
+        <i class="fa-solid fa-circle-exclamation" style="margin-right: 8px; flex-shrink: 0;"></i>
+        <span style="line-height: 1.4;"><%= error %></span>
+      </div>
+    <% } %>
+
+    <form action="/signup" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
+      
+      <div class="form-group">
+        <label for="loginId" class="form-label">Enter Login Id</label>
+        <input 
+          type="text" 
+          id="loginId" 
+          name="loginId" 
+          class="form-input" 
+          placeholder="6 to 12 characters" 
+          required
+          minlength="6"
+          maxlength="12"
+          pattern="^[a-zA-Z0-9_]{6,12}$"
+          title="Login ID must be between 6 and 12 alphanumeric characters."
+        >
+        <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Must be unique and between 6-12 characters.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Enter Email Id</label>
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          class="form-input" 
+          placeholder="e.g. user@example.com" 
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Enter Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          class="form-input" 
+          placeholder="••••••••" 
+          required
+          minlength="9"
+        >
+        <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; line-height: 1.4;">
+          Min 9 characters. Must contain lowercase, uppercase, and a special character.
+        </span>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label for="confirmPassword" class="form-label">Re-Enter Password</label>
+        <input 
+          type="password" 
+          id="confirmPassword" 
+          name="confirmPassword" 
+          class="form-input" 
+          placeholder="••••••••" 
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-bottom: 16px;">
+        <span>SIGN UP</span>
+        <i class="fa-solid fa-user-plus" style="margin-left: 8px;"></i>
+      </button>
+
+      <div style="text-align: center; font-size: 13px;">
+        <span style="color: var(--text-secondary);">Already have an account? </span>
+        <a href="/login" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">Sign In</a>
+      </div>
+    </form>
+  </div>
+</div>

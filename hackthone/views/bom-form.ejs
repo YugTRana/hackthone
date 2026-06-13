@@ -1,0 +1,210 @@
+<% 
+  title = "FlowERP - Create Bill of Materials"; 
+  page = "bom"; 
+%>
+
+<div class="container-fluid p-0">
+
+  <!-- Error Banner -->
+  <% if (error) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fa-solid fa-circle-exclamation me-2"></i>
+      <span><%= error %></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <form id="bom-creation-form" action="/bom" method="POST" onsubmit="prepareSubmit(event)">
+    <div class="row g-4">
+      
+      <!-- Left Column: Master Form Inputs -->
+      <div class="col-lg-5">
+        <div class="glass-panel h-100">
+          <h4 class="mb-4 text-white fw-bold border-bottom border-secondary pb-2">BOM Configuration</h4>
+
+          <div class="form-group">
+            <label class="form-label">BOM Name / Description</label>
+            <input type="text" name="name" class="form-input" placeholder="e.g. Standard Laptop Assembly" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Assembly Product (Output)</label>
+            <select name="productId" class="form-input" required>
+              <option value="">-- Select Product to Produce --</option>
+              <% products.forEach(prod => { %>
+                <option value="<%= prod.id %>">
+                  [<%= prod.sku %>] <%= prod.name %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group mb-0">
+            <label class="form-label">Reference Assembly Quantity</label>
+            <input type="number" name="quantity" class="form-input text-center font-monospace fw-bold" min="1" value="1" required>
+            <span class="text-muted small">Standard batch output size (usually 1 unit)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Component Raw Materials Selector -->
+      <div class="col-lg-7">
+        <div class="glass-panel h-100 d-flex flex-column">
+          <h4 class="mb-4 text-white fw-bold border-bottom border-secondary pb-2">BOM Raw Component Inputs</h4>
+
+          <!-- Line Creator Tool -->
+          <div class="row g-2 mb-3 align-items-end p-3 rounded bg-dark-subtle border border-light-subtle">
+            <div class="col-sm-7">
+              <label class="form-label small text-uppercase">Select Catalog Raw Material</label>
+              <select id="comp-product" class="form-input">
+                <option value="">-- Choose Raw Component --</option>
+                <% products.forEach(prod => { %>
+                  <option value="<%= prod.id %>" data-sku="<%= prod.sku %>">
+                    [<%= prod.sku %>] <%= prod.name %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <label class="form-label small text-uppercase">Qty Required</label>
+              <input type="number" id="comp-qty" class="form-input text-center" min="1" value="1">
+            </div>
+            <div class="col-sm-2">
+              <button type="button" class="btn btn-primary btn-sm w-100 py-3" onclick="addComponentLine()">
+                <i class="fa-solid fa-plus"></i> Add
+              </button>
+            </div>
+          </div>
+
+          <!-- Lines Ledger Table -->
+          <div class="flex-grow-1 table-responsive" style="max-height: 250px; overflow-y: auto;">
+            <table class="custom-table text-white" id="bom-lines-table">
+              <thead>
+                <tr class="bg-dark">
+                  <th>Raw Component Product</th>
+                  <th class="text-center">Required Qty</th>
+                  <th class="text-center">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="bom-lines-body">
+                <tr id="empty-row">
+                  <td colspan="3" class="text-center text-muted py-4 small">No raw components added yet. Add items using the tool above.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Actions Summary -->
+          <div class="border-top border-secondary mt-3 pt-3">
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary py-2 flex-grow-1">
+                Save Bill of Materials
+              </button>
+              <a href="/bom" class="btn btn-secondary py-2">
+                Cancel
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+</div>
+
+<script>
+  let components = [];
+
+  function addComponentLine() {
+    const productSelector = document.getElementById("comp-product");
+    const productId = productSelector.value;
+    if (!productId) {
+      alert("Please select a raw material product.");
+      return;
+    }
+
+    const selectedOption = productSelector.options[productSelector.selectedIndex];
+    const name = selectedOption.text;
+    const qty = parseInt(document.getElementById("comp-qty").value) || 1;
+
+    if (qty < 1) {
+      alert("Quantity must be at least 1.");
+      return;
+    }
+
+    // Check if duplicate product
+    const existingIndex = components.findIndex(item => item.productId === productId);
+    if (existingIndex > -1) {
+      components[existingIndex].quantity += qty;
+    } else {
+      components.push({
+        productId,
+        name,
+        quantity: qty
+      });
+    }
+
+    renderLinesTable();
+    // Reset inputs
+    productSelector.value = "";
+    document.getElementById("comp-qty").value = "1";
+  }
+
+  function removeComponentLine(index) {
+    components.splice(index, 1);
+    renderLinesTable();
+  }
+
+  function renderLinesTable() {
+    const tbody = document.getElementById("bom-lines-body");
+    tbody.innerHTML = "";
+
+    if (components.length === 0) {
+      tbody.innerHTML = `
+        <tr id="empty-row">
+          <td colspan="3" class="text-center text-muted py-4 small">No raw components added yet. Add items using the tool above.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    components.forEach((comp, index) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${comp.name}</td>
+        <td class="text-center fw-bold text-primary">${comp.quantity}</td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="removeComponentLine(${index})">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  }
+
+  function prepareSubmit(event) {
+    if (components.length === 0) {
+      event.preventDefault();
+      alert("Please add at least one component raw material.");
+      return;
+    }
+
+    const form = document.getElementById("bom-creation-form");
+    components.forEach((comp, index) => {
+      const pIdInput = document.createElement("input");
+      pIdInput.type = "hidden";
+      pIdInput.name = `components[${index}][productId]`;
+      pIdInput.value = comp.productId;
+      form.appendChild(pIdInput);
+
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "hidden";
+      qtyInput.name = `components[${index}][quantity]`;
+      qtyInput.value = comp.quantity;
+      form.appendChild(qtyInput);
+    });
+  }
+</script>

@@ -1,0 +1,185 @@
+<% 
+  title = "Products Module"; 
+  page = "products"; 
+%>
+
+<% if (error) { %>
+  <div class="alert alert-danger" style="margin-bottom: 24px;">
+    <i class="fa-solid fa-circle-exclamation" style="margin-right: 8px;"></i>
+    <span><%= error %></span>
+  </div>
+<% } %>
+
+<% if (success) { %>
+  <div class="alert alert-success" style="margin-bottom: 24px;">
+    <i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i>
+    <span><%= success %></span>
+  </div>
+<% } %>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start;">
+  
+  <!-- Products Table Panel (Left) -->
+  <div class="glass-panel" style="grid-column: span 2;">
+    <div class="panel-header">
+      <h3 class="panel-title">Product Catalog</h3>
+      <span style="font-size:12px; color:var(--text-secondary);"><%= products.length %> product(s) registered</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Procurement</th>
+            <th>Price</th>
+            <th>On-Hand</th>
+            <th>Reserved</th>
+            <th>Free-to-Use</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (products.length === 0) { %>
+            <tr>
+              <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">
+                No products found. Use the panel on the right to register one.
+              </td>
+            </tr>
+          <% } else { %>
+            <% products.forEach(product => { %>
+              <tr>
+                <td style="font-weight: 700; color: var(--accent-color); font-family: monospace; letter-spacing: 0.5px;">
+                  <%= product.sku %>
+                </td>
+                <td style="font-weight: 600;"><%= product.name %></td>
+                <td>
+                  <span class="user-role-badge <%= product.procurementType === 'MANUFACTURE' ? 'badge-manager' : 'badge-user' %>" style="font-size:9px;">
+                    <%= product.procurementType %>
+                  </span>
+                </td>
+                <td>$<%= product.price.toFixed(2) %></td>
+                <td style="font-weight: 600;"><%= product.onHandQty %></td>
+                <td style="color: var(--text-secondary);"><%= product.reservedQty %></td>
+                <td>
+                  <span style="font-weight: 700; color: <%= product.freeToUseQty < 0 ? 'var(--color-danger)' : (product.freeToUseQty < 5 ? 'var(--color-warning)' : 'var(--color-success)') %>">
+                    <%= product.freeToUseQty %>
+                  </span>
+                </td>
+                <td>
+                  <a href="/products/<%= product.id %>" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>View / Edit</span>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create Product Panel (Right) -->
+  <div class="glass-panel" style="grid-column: span 1;">
+    <div class="panel-header">
+      <h3 class="panel-title">Add New Product</h3>
+    </div>
+    
+    <form action="/products" method="POST" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="form-group">
+        <label for="sku" class="form-label">SKU (Stock Keeping Unit)</label>
+        <input 
+          type="text" 
+          id="sku" 
+          name="sku" 
+          class="form-input" 
+          placeholder="e.g. COMP-M42" 
+          required
+          style="text-transform: uppercase;"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="name" class="form-label">Product Name</label>
+        <input 
+          type="text" 
+          id="name" 
+          name="name" 
+          class="form-input" 
+          placeholder="e.g. Mechanical Keyboard" 
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="description" class="form-label">Description</label>
+        <textarea 
+          id="description" 
+          name="description" 
+          class="form-input" 
+          rows="3" 
+          placeholder="Enter product description..." 
+          style="resize: none;"
+        ></textarea>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label for="price" class="form-label">Price ($)</label>
+          <input 
+            type="number" 
+            id="price" 
+            name="price" 
+            class="form-input" 
+            placeholder="0.00" 
+            step="0.01" 
+            min="0" 
+            value="0.00"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="procurementType" class="form-label">Procurement</label>
+          <select id="procurementType" name="procurementType" class="form-input" style="cursor:pointer;">
+            <option value="PURCHASE">PURCHASE</option>
+            <option value="MANUFACTURE">MANUFACTURE</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label for="onHandQty" class="form-label">On-Hand Stock</label>
+          <input 
+            type="number" 
+            id="onHandQty" 
+            name="onHandQty" 
+            class="form-input" 
+            value="0" 
+            min="0"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="reservedQty" class="form-label">Reserved Stock</label>
+          <input 
+            type="number" 
+            id="reservedQty" 
+            name="reservedQty" 
+            class="form-input" 
+            value="0" 
+            min="0"
+          >
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top: 8px;">
+        <i class="fa-solid fa-plus" style="margin-right: 8px;"></i>
+        <span>Create Product</span>
+      </button>
+    </form>
+  </div>
+
+</div>

@@ -1,0 +1,67 @@
+<div class="auth-wrapper">
+  <!-- Glow Elements -->
+  <div class="bg-glow"></div>
+  <div class="bg-glow-left"></div>
+
+  <div class="auth-card" style="max-width: 440px;">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i class="fa-solid fa-key"></i>
+      </div>
+      <h2 class="auth-title">Verify OTP</h2>
+      <p class="auth-subtitle" style="font-size:13px; line-height:1.5;">
+        A One-Time Password (OTP) has been sent to:<br>
+        <strong style="color:var(--text-primary);"><%= email %></strong>
+      </p>
+    </div>
+
+    <% if (locals.error) { %>
+      <div class="alert alert-danger">
+        <i class="fa-solid fa-circle-exclamation" style="margin-right: 8px;"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <form action="/verify-otp" method="POST" style="display: flex; flex-direction: column; gap: 20px;">
+      <!-- Hidden email parameter -->
+      <input type="hidden" name="email" value="<%= email %>">
+
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label for="otp" class="form-label">Enter 6-Digit Code</label>
+        <input 
+          type="text" 
+          id="otp" 
+          name="otp" 
+          class="form-input" 
+          placeholder="e.g. 123456" 
+          required
+          maxlength="6"
+          minlength="6"
+          pattern="[0-9]{6}"
+          style="text-align: center; font-size: 20px; font-weight: bold; letter-spacing: 4px;"
+          autocomplete="one-time-code"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-bottom: 16px;">
+        <span>VERIFY CODE</span>
+        <i class="fa-solid fa-shield-check" style="margin-left: 8px;"></i>
+      </button>
+
+      <div style="text-align: center; font-size: 13px; display: flex; flex-direction: column; gap: 12px;">
+        <a href="/forgot-password" style="color: var(--text-secondary); text-decoration: none;">
+          Resend Verification Code
+        </a>
+      </div>
+    </form>
+
+    <% if (locals.devOtp) { %>
+      <!-- Developer panel for easy testing -->
+      <div class="alert alert-success" style="margin-top: 24px; padding: 12px 16px; background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.25); color: #60a5fa; font-size: 12px; text-align: left; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-code" style="flex-shrink:0;"></i>
+        <span><strong>Dev Mode:</strong> Use code <strong style="font-size:14px; text-decoration:underline;"><%= devOtp %></strong> to verify instantly.</span>
+      </div>
+    <% } %>
+
+  </div>
+</div>
