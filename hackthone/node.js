@@ -78,39 +78,39 @@ async function seedDatabase() {
             const userPassword = await bcrypt.hash("user123", 10);
 
             // Create Admin
-            adminUser = await prisma.user.create({
-                data: {
-                    loginId: "adminuser",
-                    email: "admin@example.com",
-                    password: adminPassword,
-                    name: "System Admin",
-                    role: "ADMIN"
-                }
-            });
+            // adminUser = await prisma.user.create({
+            //     data: {
+            //         loginId: "adminuser",
+            //         email: "admin@example.com",
+            //         password: adminPassword,
+            //         name: "System Admin",
+            //         role: "ADMIN"
+            //     }
+            // });
 
             // Create Manager
-            managerUser = await prisma.user.create({
-                data: {
-                    loginId: "manageruser",
-                    email: "manager@example.com",
-                    password: managerPassword,
-                    name: "System Manager",
-                    role: "MANAGER"
-                }
-            });
+            // managerUser = await prisma.user.create({
+            //     data: {
+            //         loginId: "manageruser",
+            //         email: "manager@example.com",
+            //         password: managerPassword,
+            //         name: "System Manager",
+            //         role: "MANAGER"
+            //     }
+            // });
 
             // Create Standard User
-            staffUser = await prisma.user.create({
-                data: {
-                    loginId: "useruser",
-                    email: "user@example.com",
-                    password: userPassword,
-                    name: "System Staff",
-                    role: "USER"
-                }
-            });
+            // staffUser = await prisma.user.create({
+            //     data: {
+            //         loginId: "useruser",
+            //         email: "user@example.com",
+            //         password: userPassword,
+            //         name: "System Staff",
+            //         role: "USER"
+            //     }
+            // });
 
-            console.log("✅ Default accounts seeded successfully!");
+            // console.log("✅ Default accounts seeded successfully!");
         } else {
             adminUser = await prisma.user.findUnique({ where: { loginId: "adminuser" } });
             managerUser = await prisma.user.findUnique({ where: { loginId: "manageruser" } });
@@ -208,7 +208,7 @@ async function seedDatabase() {
         const saleCount = await prisma.saleOrder.count();
         if (saleCount === 0 && customerApex && customerHorizon && adminUser && managerUser && staffUser && keyboard && laptop && mouse) {
             console.log("🌱 Sale Orders empty. Seeding default sale orders...");
-            
+
             // SO-0001: Draft, assigned to admin
             await prisma.saleOrder.create({
                 data: {

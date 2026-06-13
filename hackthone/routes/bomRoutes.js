@@ -37,10 +37,15 @@ router.get("/bom", async (req, res) => {
 // GET /bom/new - Form to create a new BOM
 router.get("/bom/new", async (req, res) => {
   try {
-    const products = await prisma.product.findMany();
-    // Only manufacture type products should have BOMs usually, but listing all for simplicity
+    const manufactureProducts = await prisma.product.findMany({
+      where: { procurementType: "MANUFACTURE" }
+    });
+    const purchaseProducts = await prisma.product.findMany({
+      where: { procurementType: "PURCHASE" }
+    });
     res.render("bom-form", {
-      products,
+      manufactureProducts,
+      purchaseProducts,
       error: null
     });
   } catch (error) {
@@ -92,9 +97,15 @@ router.post("/bom", async (req, res) => {
   } catch (error) {
     console.error("Create BOM error:", error);
     try {
-      const products = await prisma.product.findMany();
+      const manufactureProducts = await prisma.product.findMany({
+        where: { procurementType: "MANUFACTURE" }
+      });
+      const purchaseProducts = await prisma.product.findMany({
+        where: { procurementType: "PURCHASE" }
+      });
       res.render("bom-form", {
-        products,
+        manufactureProducts,
+        purchaseProducts,
         error: error.message
       });
     } catch (e) {
