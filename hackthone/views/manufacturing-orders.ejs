@@ -27,17 +27,17 @@
       <!-- Search Input -->
       <div class="col-md-5">
         <div class="input-group">
-          <span class="input-group-text bg-dark-subtle border-secondary text-muted">
+          <span class="input-group-text text-muted">
             <i class="fa-solid fa-magnifying-glass"></i>
           </span>
-          <input type="text" name="search" class="form-control bg-dark-subtle border-secondary text-white" 
+          <input type="text" name="search" class="form-control" 
                  placeholder="Search by Reference, Product Name..." value="<%= filters.search || '' %>">
         </div>
       </div>
 
       <!-- Scope Filter -->
       <div class="col-md-2">
-        <select name="scope" class="form-select bg-dark-subtle border-secondary text-white">
+        <select name="scope" class="form-select">
           <option value="">All Orders</option>
           <option value="my" <%= filters.scope === 'my' ? 'selected' : '' %>>Assigned to Me</option>
         </select>
@@ -45,7 +45,7 @@
 
       <!-- Status Filter -->
       <div class="col-md-3">
-        <select name="status" class="form-select bg-dark-subtle border-secondary text-white">
+        <select name="status" class="form-select">
           <option value="">Any Status</option>
           <option value="DRAFT" <%= filters.status === 'DRAFT' ? 'selected' : '' %>>DRAFT</option>
           <option value="CONFIRMED" <%= filters.status === 'CONFIRMED' ? 'selected' : '' %>>CONFIRMED</option>
@@ -111,7 +111,7 @@
                     <span class="badge bg-danger ms-2 font-sans" style="font-size:9px;">LATE</span>
                   <% } %>
                 </td>
-                <td class="fw-semibold text-white">
+                <td class="fw-semibold">
                   <%= order.product.name %>
                 </td>
                 <td class="font-monospace small text-muted">
@@ -134,11 +134,11 @@
                   <% } else if (order.status === 'CONFIRMED') { %>
                     <span class="user-role-badge badge-manager" style="font-size: 8px;">CONFIRMED</span>
                   <% } else if (order.status === 'IN_PROGRESS') { %>
-                    <span class="user-role-badge badge-manager" style="font-size: 8px; background: rgba(59, 130, 246, 0.15); color: #60a5fa;">IN PROGRESS</span>
+                    <span class="status-badge status-info">IN PROGRESS</span>
                   <% } else if (order.status === 'TO_CLOSE') { %>
                     <span class="user-role-badge badge-admin" style="font-size: 8px;">TO CLOSE</span>
                   <% } else if (order.status === 'DONE') { %>
-                    <span class="user-role-badge badge-user" style="font-size: 8px; background: rgba(16, 185, 129, 0.15); color: #34d399;">DONE</span>
+                    <span class="status-badge status-success">DONE</span>
                   <% } %>
                 </td>
                 <td class="text-end">

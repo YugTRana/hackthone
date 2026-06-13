@@ -38,16 +38,13 @@
                   <%= new Date(log.createdAt).toLocaleString() %>
                 </td>
                 <td>
-                  <strong class="text-white"><%= log.user.name %></strong>
+                  <strong ><%= log.user.name %></strong>
                   <span class="user-role-badge badge-<%= log.user.role.toLowerCase() %> ms-1" style="font-size:8px;">
                     <%= log.user.role %>
                   </span>
                 </td>
                 <td>
-                  <span class="badge <%= 
-                    log.action === 'CREATE' ? 'bg-success' : 
-                    log.action === 'DELETE' ? 'bg-danger' : 
-                    log.action === 'CONFIRM' ? 'bg-warning text-dark' : 'bg-primary' %>" style="font-size: 10px;">
+                  <span class="badge <%= log.action === 'CREATE' ? 'bg-success' : log.action === 'DELETE' ? 'bg-danger' : log.action === 'CONFIRM' ? 'bg-warning text-dark' : 'bg-primary' %>" style="font-size: 10px;">
                     <%= log.action %>
                   </span>
                 </td>

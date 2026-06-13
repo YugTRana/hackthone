@@ -51,9 +51,9 @@
     <!-- Left Column: Summary Card -->
     <div class="col-lg-4">
       <div class="glass-panel h-100">
-        <h5 class="text-white border-bottom border-secondary pb-2 mb-3 fw-bold">Order Summary</h5>
+        <h5 class="border-bottom pb-2 mb-3 fw-bold">Order Summary</h5>
         
-        <table class="table table-borderless text-white small m-0">
+        <table class="table table-borderless small m-0">
           <tbody>
             <tr>
               <td class="text-muted fw-bold ps-0">Status:</td>
@@ -63,9 +63,9 @@
                 <% } else if (purchaseOrder.status === 'CONFIRMED') { %>
                   <span class="user-role-badge badge-manager">CONFIRMED</span>
                 <% } else if (purchaseOrder.status === 'PARTIALLY_RECEIVED') { %>
-                  <span class="user-role-badge badge-manager" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">PART RECEIVED</span>
+                  <span class="status-badge status-info">PART RECEIVED</span>
                 <% } else if (purchaseOrder.status === 'RECEIVED') { %>
-                  <span class="user-role-badge badge-user" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3);">RECEIVED</span>
+                  <span class="status-badge status-success">RECEIVED</span>
                 <% } %>
               </td>
             </tr>
@@ -92,9 +92,9 @@
           </tbody>
         </table>
 
-        <div class="mt-4 pt-3 border-top border-secondary">
+        <div class="mt-4 pt-3 border-top">
           <label class="form-label text-muted small fw-bold text-uppercase">Purchasing Notes</label>
-          <div class="p-3 bg-dark rounded border border-light-subtle small text-secondary-emphasis" style="min-height: 80px;">
+          <div class="p-3 rounded border border-light-subtle small text-secondary-emphasis" style="min-height: 80px;">
             <%= purchaseOrder.notes || 'No notes specified.' %>
           </div>
         </div>
@@ -104,15 +104,15 @@
     <!-- Right Column: Lines & Logistics Operations -->
     <div class="col-lg-8">
       <div class="glass-panel h-100">
-        <h5 class="text-white border-bottom border-secondary pb-2 mb-3 fw-bold">Items Ledger & Receipt</h5>
+        <h5 class="border-bottom pb-2 mb-3 fw-bold">Items Ledger & Receipt</h5>
 
         <!-- Show Receiving interface if Confirmed/Partial -->
         <% if (purchaseOrder.status === 'CONFIRMED' || purchaseOrder.status === 'PARTIALLY_RECEIVED') { %>
           <form action="/purchase-orders/<%= purchaseOrder.id %>/receive" method="POST">
             <div class="table-responsive mb-4">
-              <table class="custom-table text-white">
+              <table class="custom-table">
                 <thead>
-                  <tr class="bg-dark">
+                  <tr >
                     <th>SKU / Product</th>
                     <th class="text-end">Purchase Cost</th>
                     <th class="text-center">Ordered</th>
@@ -130,9 +130,9 @@
                       <td class="text-end font-monospace">$<%= line.unitPrice.toFixed(2) %></td>
                       <td class="text-center fw-bold"><%= line.quantity %></td>
                       <td class="text-center text-success fw-bold"><%= line.receivedQty %></td>
-                      <td class="text-center bg-dark">
+                      <td class="text-center">
                         <% if (line.receivedQty < line.quantity) { %>
-                          <input type="number" name="receiveQtys[<%= line.id %>]" class="form-control form-control-sm text-center bg-dark border-secondary text-white font-monospace m-auto" 
+                          <input type="number" name="receiveQtys[<%= line.id %>]" class="form-control form-control-sm text-center font-monospace m-auto" 
                                  min="0" max="<%= line.quantity - line.receivedQty %>" value="0" style="max-width: 90px;">
                         <% } else { %>
                           <span class="badge bg-success-subtle text-success small px-3">Received</span>
@@ -154,9 +154,9 @@
         <!-- Otherwise, show read-only details -->
         <% } else { %>
           <div class="table-responsive">
-            <table class="custom-table text-white">
+            <table class="custom-table">
               <thead>
-                <tr class="bg-dark">
+                <tr >
                   <th>SKU / Product</th>
                   <th class="text-end">Cost</th>
                   <th class="text-center">Ordered</th>
@@ -186,7 +186,7 @@
             </table>
           </div>
 
-          <div class="d-flex justify-content-between align-items-center border-top border-secondary mt-3 pt-3">
+          <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
             <span class="text-muted fw-bold">Grand Total cost:</span>
             <span class="fs-4 text-success fw-bold font-monospace">$<%= grandTotal.toFixed(2) %></span>
           </div>

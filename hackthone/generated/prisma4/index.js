@@ -282,7 +282,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "F:\\odoo\\hackthone\\generated\\prisma4",
+      "value": "C:\\Users\\Dhruv More\\OneDrive\\Desktop\\odoo\\hackthone\\hackthone\\generated\\prisma4",
       "fromEnvVar": null
     },
     "config": {
@@ -296,7 +296,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "F:\\odoo\\hackthone\\prisma\\schema.prisma",
+    "sourceFilePath": "C:\\Users\\Dhruv More\\OneDrive\\Desktop\\odoo\\hackthone\\hackthone\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

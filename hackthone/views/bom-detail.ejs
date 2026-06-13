@@ -27,7 +27,7 @@
       <a href="/bom" class="btn btn-secondary btn-sm px-3">
         <i class="fa-solid fa-arrow-left me-1"></i> Back to Ledger
       </a>
-      <h4 class="m-0 text-white font-monospace fw-bold"><%= bom.name %></h4>
+      <h4 class="m-0 font-monospace fw-bold"><%= bom.name %></h4>
     </div>
 
     <div class="d-flex gap-2">
@@ -43,9 +43,9 @@
     <!-- Left Column: Summary Card -->
     <div class="col-lg-4">
       <div class="glass-panel h-100">
-        <h5 class="text-white border-bottom border-secondary pb-2 mb-3 fw-bold">Assembly Header</h5>
+        <h5 class="border-bottom pb-2 mb-3 fw-bold">Assembly Header</h5>
         
-        <table class="table table-borderless text-white small m-0">
+        <table class="table table-borderless small m-0">
           <tbody>
             <tr>
               <td class="text-muted fw-bold ps-0">BOM ID:</td>
@@ -75,12 +75,12 @@
     <!-- Right Column: Components list -->
     <div class="col-lg-8">
       <div class="glass-panel h-100">
-        <h5 class="text-white border-bottom border-secondary pb-2 mb-3 fw-bold">Constituent Bill of Materials Lines</h5>
+        <h5 class="border-bottom pb-2 mb-3 fw-bold">Constituent Bill of Materials Lines</h5>
 
         <div class="table-responsive">
-          <table class="custom-table text-white">
+          <table class="custom-table">
             <thead>
-              <tr class="bg-dark">
+              <tr >
                 <th>Component SKU / Product</th>
                 <th class="text-center" style="width: 180px;">Required Qty</th>
                 <th class="text-center" style="width: 180px;">Cost (Approx)</th>

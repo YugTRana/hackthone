@@ -34,7 +34,7 @@
 
   <!-- Discrepancy & Low Stock Warnings -->
   <% if (inventoryStats.warnings.length> 0) { %>
-    <div class="glass-panel" style="border-color: rgba(245, 158, 11, 0.25); padding: 24px; margin-bottom: 24px;">
+    <div class="glass-panel" style="padding: 24px; margin-bottom: 24px;">
       <div class="panel-header" style="margin-bottom: 16px;">
         <h3 class="panel-title" style="color: var(--color-warning); display:flex; align-items:center; gap:8px;">
           <i class="fa-solid fa-triangle-exclamation"></i>
@@ -48,9 +48,9 @@
       <div style="display:flex; flex-direction:column; gap:12px;">
         <% inventoryStats.warnings.forEach(warning=> { %>
           <div class="alert alert-danger"
-            style="margin-bottom:0; padding:12px 16px; background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2); display:flex; align-items:center; justify-content:space-between; gap:16px;">
+            style="margin-bottom:0; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
             <div style="display:flex; align-items:center; gap:8px;">
-              <i class="fa-solid fa-circle-exclamation" style="color:#ef4444; flex-shrink:0;"></i>
+              <i class="fa-solid fa-circle-exclamation" style="flex-shrink:0;"></i>
               <span style="font-size:13px; color:var(--text-primary); line-height:1.4;">
                 <strong style="font-family:monospace; color: var(--accent-color);">
                   <%= warning.sku %>
@@ -127,7 +127,7 @@
                       <% } else if (product.freeToUseQty < 5) { %>
                         <span class="user-role-badge badge-manager" style="font-size: 8px;">LOW STOCK</span>
                       <% } else { %>
-                        <span class="user-role-badge badge-user" style="font-size: 8px; background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3);">
+                        <span class="user-role-badge badge-user" style="font-size: 8px; ">
                           HEALTHY
                         </span>
                       <% } %>

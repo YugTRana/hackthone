@@ -18,13 +18,13 @@ const transporter = nodemailer.createTransport({
  */
 const sendOtpEmail = async (toEmail, otp) => {
   const mailOptions = {
-    from: '"MiniERP System" <noreply@minierp.local>',
+    from: '"Shiv Furniture System" <noreply@shivfurniture.local>',
     to: toEmail,
     subject: "Password Reset - OTP Verification Code",
     text: `Your One-Time Password (OTP) for resetting your password is: ${otp}\n\nThis code is valid for 5 minutes. If you did not request this, please ignore this email.`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
-        <h2 style="color: #8b5cf6; text-align: center;">MiniERP Password Recovery</h2>
+        <h2 style="color: #143109; text-align: center;">Shiv Furniture Password Recovery</h2>
         <p>Hello,</p>
         <p>We received a request to reset your password. Use the following One-Time Password (OTP) to verify your account:</p>
         <div style="text-align: center; margin: 30px 0;">
